@@ -28,7 +28,7 @@
                     @if(Auth::user()->avatar)
                         <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="User Avatar" class="w-16 h-16 rounded-full">
                     @else
-                        <img src="{{ asset('images/default-avatar.png') }}" alt="Default Avatar" class="w-16 h-16 rounded-full">
+                        <img src="{{ asset('img/default-avatar.svg') }}" alt="Default Avatar" class="w-16 h-16 rounded-full">
                     @endif
                 </div>
             </div>

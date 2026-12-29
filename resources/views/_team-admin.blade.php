@@ -29,7 +29,7 @@
                         @if($user->avatar)
                             <img src="{{ asset('storage/' . $user->avatar) }}" alt="User Avatar" style="width: 100px;">
                         @else
-                            <img src="{{ asset('images/default-avatar.png') }}" alt="Default Avatar">
+                            <img src="{{ asset('img/default-avatar.svg') }}" alt="Default Avatar">
                         @endif
                     </td>
                     <td>{{ $user->name }}</td>

@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use App\Models\Message;
+use Illuminate\Http\Request;
 
 class ContactController extends Controller
 {
@@ -28,7 +27,7 @@ class ContactController extends Controller
         ]);
 
         Message::create([
-            'user_id' => auth()->user()->id,
+            'user_id' => $request->user()?->id,
             'name' => $request->name,
             'email' => $request->email,
             'message' => $request->message,

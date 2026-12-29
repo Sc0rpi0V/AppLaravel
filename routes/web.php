@@ -1,28 +1,26 @@
 <?php
 
-use App\Http\Controllers\{
-    ProfileController,
-    BlogController,
-    AddressController,
-    AboutController,
-    ArticleController,
-    AvatarController,
-    ContactController,
-    ProjectController,
-    ServiceController,
-    QuoteController,
-    NewsletterController,
-    SiteInfoController,
-    CartController,
-    CheckoutController,
-    GenderController,
-    PhoneController,
-    PaiementController,
-    AdminController,
-    ReportingController,
-    FormationsController,
-    PaiementInfoController,
-};
+use App\Http\Controllers\AboutController;
+use App\Http\Controllers\AddressController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\FormationsController;
+use App\Http\Controllers\GenderController;
+use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\PaiementController;
+use App\Http\Controllers\PaiementInfoController;
+use App\Http\Controllers\PhoneController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\QuoteController;
+use App\Http\Controllers\ReportingController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SiteInfoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,11 +32,11 @@ use Illuminate\Support\Facades\Route;
 | routes are loaded by the RouteServiceProvider and all of them will
 | be assigned to the "web" middleware group. Make something great!
 |
-Route pour les pages de blog     
-$request -> path() : renvoie le chemin de l'URL actuelle     
-$request -> url() : renvoie l'URL complète actuelle     
-$request -> all() : renvoie toutes les données de la requête     
-$request -> input() : renvoie la valeur d'un champ spécifique de la requête 
+Route pour les pages de blog
+$request -> path() : renvoie le chemin de l'URL actuelle
+$request -> url() : renvoie l'URL complète actuelle
+$request -> all() : renvoie toutes les données de la requête
+$request -> input() : renvoie la valeur d'un champ spécifique de la requête
 */
 
 // Admin routes
@@ -67,15 +65,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/devis', [QuoteController::class, 'submitQuote'])->name('submit.quote');
 });
 
-// Site Info routes
-Route::post('/add-site-info', [SiteInfoController::class, 'store']);
-Route::get('/get-site-info', [SiteInfoController::class, 'getSiteInfo']);
-Route::delete('/delete-site-info', [SiteInfoController::class, 'deleteSiteInfo']);
+// Site Info & Paiement Info (API JSON de l'espace client)
+Route::middleware('auth')->group(function () {
+    Route::post('/add-site-info', [SiteInfoController::class, 'store']);
+    Route::get('/get-site-info', [SiteInfoController::class, 'getSiteInfo']);
+    Route::delete('/delete-site-info', [SiteInfoController::class, 'deleteSiteInfo']);
 
-// Paiement Info routes
-Route::post('/add-paiement-info', [PaiementInfoController::class, 'store']);
-Route::get('/get-paiement-info', [PaiementInfoController::class, 'getPaiementInfo']);
-Route::delete('/delete-paiement-info', [PaiementInfoController::class, 'deletePaiementInfo']);
+    Route::post('/add-paiement-info', [PaiementInfoController::class, 'store']);
+    Route::get('/get-paiement-info', [PaiementInfoController::class, 'getPaiementInfo']);
+    Route::delete('/delete-paiement-info', [PaiementInfoController::class, 'deletePaiementInfo']);
+});
 
 // Profile, Address, Avatar, Phone, and Gender routes
 Route::middleware('auth')->prefix('profile')->name('profile.')->group(function () {
@@ -132,24 +131,24 @@ Route::prefix('services')->name('services.')->controller(ServiceController::clas
     Route::get('/hebergement', 'hebergement')->name('hebergement');
 });
 
-// Cart Routes
-Route::prefix('cart')->name('cart.')->controller(CartController::class)->group(function () {
-    Route::post('/add', 'addToCart')->name('add');
-    Route::get('/', 'viewCart')->name('view');
-    Route::post('/updateQuantity', 'updateQuantity')->name('updateQuantity');
-});
+// Cart, Checkout & Paiement (réservés aux utilisateurs connectés)
+Route::middleware('auth')->group(function () {
+    Route::prefix('cart')->name('cart.')->controller(CartController::class)->group(function () {
+        Route::post('/add', 'addToCart')->name('add');
+        Route::get('/', 'viewCart')->name('view');
+        Route::post('/updateQuantity', 'updateQuantity')->name('updateQuantity');
+    });
 
-// Checkout Routes
-Route::prefix('checkout')->name('checkout.')->controller(CheckoutController::class)->group(function () {
-    Route::get('/', 'showForm')->name('form');
-    Route::post('/submit', 'handleForm')->name('submit');
-    Route::get('/complete', 'orderComplete')->name('complete');
-});
+    Route::prefix('checkout')->name('checkout.')->controller(CheckoutController::class)->group(function () {
+        Route::get('/', 'showForm')->name('form');
+        Route::post('/submit', 'handleForm')->name('submit');
+        Route::get('/complete', 'orderComplete')->name('complete');
+    });
 
-// Payment Routes
-Route::prefix('paiement')->name('paiement.')->controller(PaiementController::class)->group(function () {
-    Route::get('/', 'showForm')->name('view');
-    Route::post('/submit', 'handleFormPaiement')->name('submit');
+    Route::prefix('paiement')->name('paiement.')->controller(PaiementController::class)->group(function () {
+        Route::get('/', 'showForm')->name('view');
+        Route::post('/submit', 'handleFormPaiement')->name('submit');
+    });
 });
 
 // Contact routes

@@ -29,6 +29,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $request->user()->forceFill(['last_login_at' => now()])->save();
+
         // Redirection en fonction du rôle de l'utilisateur
         $user = Auth::user();
         if ($user->role === 'admin') {

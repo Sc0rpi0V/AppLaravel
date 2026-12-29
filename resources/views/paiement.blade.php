@@ -46,6 +46,16 @@
 
                 <div class="w-1/2 pl-6">
                     <h2 class="text-2xl font-semibold mb-4">Renseignement de votre moyen de paiement</h2>
+                    <p class="mb-4 p-3 rounded bg-yellow-50 border border-yellow-300 text-sm text-yellow-800">
+                        Paiement de démonstration : aucun débit n'est effectué et ni le numéro de carte complet ni le CVC ne sont enregistrés.
+                    </p>
+                    @if($errors->any())
+                        <ul class="mb-4 p-3 rounded bg-red-50 border border-red-300 text-sm text-red-700 list-disc list-inside">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
                     <form action="{{ route('paiement.submit') }}" method="POST">
                         @csrf
                         
@@ -106,7 +116,7 @@
                         <div id="card_form" class="payment-form hidden">
                             <div class="mb-4">
                                 <label for="card_number" class="block text-sm font-medium text-gray-700">Numéro de carte</label>
-                                <input type="text" id="card_number" name="card_number" class="mt-1 block w-full p-2 border rounded">
+                                <input type="text" id="card_number" name="card_number" inputmode="numeric" autocomplete="cc-number" maxlength="16" class="mt-1 block w-full p-2 border rounded">
                             </div>
                             <div class="mb-4">
                                 <label for="card_holder" class="block text-sm font-medium text-gray-700">Titulaire de la carte</label>
@@ -118,7 +128,7 @@
                             </div>
                             <div class="mb-4">
                                 <label for="cvc" class="block text-sm font-medium text-gray-700">CVC</label>
-                                <input type="text" id="cvc" name="cvc" class="mt-1 block w-full p-2 border rounded">
+                                <input type="text" id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" maxlength="3" class="mt-1 block w-full p-2 border rounded">
                             </div>
                         </div>
 
