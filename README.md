@@ -1,66 +1,111 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ScorpWPCrea — plateforme de services WordPress (Laravel 12)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application Laravel complète pour une activité de création de sites WordPress : site vitrine, blog, portfolio,
+catalogue de formations payantes, devis PDF, espace client et back-office d'administration.
 
-## About Laravel
+![Accueil](docs/screenshots/accueil.png)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fonctionnalités
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Site public**
+- Pages vitrine (services, à propos, portfolio, blog, articles, contact).
+- Catalogue de **14 formations** stocké en base, filtrable par catégorie.
+- Formulaire de **devis** multi-critères qui calcule un tarif et génère un **PDF** (DomPDF).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Espace client** (Laravel Breeze)
+- Inscription, connexion, vérification d'e-mail, réinitialisation du mot de passe.
+- Profil, adresse, téléphone, civilité, avatar.
+- **Panier → commande → paiement** : les formations achetées apparaissent dans « Mes formations ».
+- Informations de site et coordonnées bancaires enregistrées via une petite API JSON.
+- Abonnement à la newsletter.
 
-## Learning Laravel
+**Back-office** (`/admin`, rôle `admin`)
+- Utilisateurs, messages de contact, formations avec nombre d'inscrits.
+- Analytics : utilisateurs actifs, visiteurs uniques, pages les plus vues (middleware de suivi des visites).
+- Reports : espace disque, mémoire et taille du stockage, avec graphiques Chart.js.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Catalogue des formations | Mes formations (client) |
+|---|---|
+| ![Catalogue](docs/screenshots/catalogue-formations.png) | ![Mes formations](docs/screenshots/espace-client-formations.png) |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+| Back-office : formations | Back-office : reports |
+|---|---|
+| ![Admin formations](docs/screenshots/admin-formations.png) | ![Admin reports](docs/screenshots/admin-reports.png) |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Stack
 
-## Laravel Sponsors
+| | |
+|---|---|
+| Back | PHP 8.2+ (testé en 8.5), Laravel 12, Eloquent, Sanctum, Socialite, DomPDF |
+| Front | Blade, Tailwind CSS 3, Alpine.js, Chart.js, Vite 6 |
+| Base de données | SQLite par défaut, MySQL/MariaDB supportés |
+| Tests | PHPUnit 11 : 38 tests (auth, parcours d'achat, contrôle d'accès, rendu de toutes les pages) |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+## Installation
 
-### Premium Partners
+Prérequis : PHP 8.2+, Composer, Node.js 22+.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+```bash
+git clone https://github.com/Sc0rpi0V/AppLaravel.git
+cd AppLaravel
 
-## Contributing
+composer install
+npm install && npm run build
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+cp .env.example .env
+php artisan key:generate
 
-## Code of Conduct
+touch database/database.sqlite
+php artisan migrate --seed
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+php artisan serve
+```
 
-## Security Vulnerabilities
+Puis ouvrir <http://127.0.0.1:8000>. Pour MySQL, renseigner les variables `DB_*` dans `.env`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Comptes de démonstration
 
-## License
+Créés par `php artisan migrate --seed` (mot de passe : `password`) :
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Compte | Accès |
+|---|---|
+| `admin@example.com` | back-office `/admin/dashboard` |
+| `client@example.com` | espace client avec deux formations déjà achetées |
+
+## Tests
+
+```bash
+php artisan test
+```
+
+Les tests tournent sur une base SQLite en mémoire et couvrent notamment :
+- le parcours d'achat complet (panier, commande, paiement, déblocage de la formation) ;
+- le prix toujours relu en base (un prix modifié dans le formulaire est ignoré) ;
+- l'accès au back-office réservé aux admins, et l'impossibilité de s'attribuer le rôle admin ;
+- l'isolation des données (un utilisateur ne voit ni ne supprime les données d'un autre) ;
+- l'affichage sans erreur de chaque page, en visiteur, en client et en admin.
+
+## Choix techniques
+
+- **Paiement de démonstration** : aucun prestataire n'est appelé. Ni le numéro de carte complet ni le CVC ne sont
+  enregistrés ; seuls le titulaire, la date d'expiration et les 4 derniers chiffres sont conservés.
+  Le branchement d'un vrai prestataire (Stripe, Mollie…) se ferait dans `PaiementController`.
+- **Formations en base** (`formations` + table pivot `user_formations`), alimentées par `FormationSeeder`.
+- **Panier en session**, reconstruit à partir de la base : impossible de modifier le prix depuis le navigateur.
+- Validation des **IBAN / BIC** par des règles dédiées (`app/Rules`).
+
+## Structure
+
+```
+app/Http/Controllers   contrôleurs (vitrine, panier, paiement, admin…)
+app/Http/Middleware    IsAdmin, TrackVisits
+app/Models             Formations, Order, Paiement, Quote, Visit…
+database/migrations    schéma complet
+database/seeders       catalogue des formations + données de démonstration
+resources/views        vues Blade (public, espace client, admin)
+tests/Feature          tests fonctionnels
+```
+
+## Licence
+
+MIT
