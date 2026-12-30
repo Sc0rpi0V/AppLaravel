@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Models\Formations;
 use App\Models\Message;
+use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-
 
 class AdminController extends Controller
 {
@@ -24,7 +24,7 @@ class AdminController extends Controller
         // Nombre total de visiteurs uniques
         $uniqueVisitors = Visit::distinct('ip_address')->count('ip_address');
 
-        // Pages les plus visitées 
+        // Pages les plus visitées
         $mostVisitedPages = Visit::select('page', DB::raw('count(*) as visits'))
             ->groupBy('page')
             ->orderBy('visits', 'desc')
@@ -52,11 +52,10 @@ class AdminController extends Controller
 
     public function dashboardFormations()
     {
-        $user = auth()->user();
-        $formations = $user->formations;
+        $formations = Formations::withCount('users')->orderBy('title')->get();
 
         return view('_formations-admin', [
-            'formations' => $formations
+            'formations' => $formations,
         ]);
     }
 }

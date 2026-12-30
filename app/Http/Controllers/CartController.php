@@ -2,62 +2,79 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Formations;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
+/**
+ * Panier en session. Le prix vient toujours de la base, jamais du formulaire.
+ * Une formation ne s'achète qu'une fois : quantité fixée à 1.
+ */
 class CartController extends Controller
 {
-    public function addToCart(Request $request)
+    public function addToCart(Request $request): RedirectResponse
     {
-        $formation = $request->input('formation');
-        $formationId = $request->input('formation_id');
-        $price = $request->input('price');
+        $data = $request->validate([
+            'formation_id' => ['required', 'integer', 'exists:formations,id'],
+        ]);
 
-        // Ajoute l'article au panier
+        $formation = Formations::active()->findOrFail($data['formation_id']);
+
+        if ($request->user()?->formations()->whereKey($formation->id)->exists()) {
+            return redirect()->route('services.formation')->with('error', 'Vous avez déjà accès à cette formation.');
+        }
+
         $cart = session()->get('cart', []);
 
-        // Vérifie si la formation est déjà dans le panier
-        if (isset($cart[$formation])) {
-            $cart[$formation]['quantity']++;
-        } else {
-            // Ajoute une nouvelle formation au panier
-            $cart[$formation] = [
-                "id" => $formationId,
-                "name" => $formation,
-                "price" => $price,
-                "quantity" => 1,
-            ];
+        if (isset($cart[$formation->id])) {
+            return redirect()->route('services.formation')->with('success', 'Cette formation est déjà dans votre panier.');
         }
+
+        $cart[$formation->id] = [
+            'id' => $formation->id,
+            'name' => $formation->title,
+            'price' => $formation->price,
+            'quantity' => 1,
+        ];
 
         session()->put('cart', $cart);
 
-        return redirect()->route('services.formation')->with('success', 'Formation ajoutée au panier!');
+        return redirect()->route('services.formation')->with('success', 'Formation ajoutée au panier !');
     }
 
-    public function viewCart()
+    public function viewCart(): View
     {
         $cart = session()->get('cart', []);
 
         return view('cart', compact('cart'));
     }
 
-    public function updateQuantity(Request $request)
+    public function updateQuantity(Request $request): RedirectResponse
     {
-        $formation = $request->input('formation');
-        $quantity = (int) $request->input('quantity');
+        $data = $request->validate([
+            'formation' => ['required'],
+            'quantity' => ['required', 'integer', 'min:1'],
+        ]);
 
         $cart = session()->get('cart', []);
+        $key = $data['formation'];
 
-        if (isset($cart[$formation])) {
-            $cart[$formation]['quantity'] -= $quantity;
+        if (isset($cart[$key])) {
+            $cart[$key]['quantity'] -= (int) $data['quantity'];
 
-            if ($cart[$formation]['quantity'] <= 0) {
-                unset($cart[$formation]);
+            if ($cart[$key]['quantity'] <= 0) {
+                unset($cart[$key]);
             }
 
             session()->put('cart', $cart);
         }
 
-        return redirect()->route('cart.view')->with('success', 'Quantité mise à jour!');
+        return redirect()->route('cart.view')->with('success', 'Panier mis à jour.');
+    }
+
+    public static function total(array $cart): int
+    {
+        return (int) array_sum(array_map(fn ($item) => $item['price'] * $item['quantity'], $cart));
     }
 }

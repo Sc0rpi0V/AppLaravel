@@ -10,6 +10,7 @@ class SiteInfo extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'siteName',
         'siteDescription',
         'siteUrlName',

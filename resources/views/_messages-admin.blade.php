@@ -22,8 +22,8 @@
             @foreach($messages as $message)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
-                    <td>{{ $message->user->name }} {{ $message->user->firstname }}</td>
-                    <td>{{ $message->user->email }}</td>
+                    <td>{{ $message->user ? $message->user->name." ".$message->user->firstname : $message->name." (visiteur)" }}</td>
+                    <td>{{ $message->user?->email ?? $message->email }}</td>
                     <td>{{ $message->message }}</td>
                 </tr>
             @endforeach

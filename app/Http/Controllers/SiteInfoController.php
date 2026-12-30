@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\SiteInfo;
+use Illuminate\Http\Request;
 
 class SiteInfoController extends Controller
 {
@@ -18,11 +18,11 @@ class SiteInfoController extends Controller
             'siteTheme' => 'required|string|max:255',
             'siteEditor' => 'required|string|max:255',
         ]);
-    
+
         try {
-            // Sauvegarde les données dans la base de données 
-            SiteInfo::create($validatedData);
-    
+            // Sauvegarde les données dans la base de données
+            SiteInfo::create($validatedData + ['user_id' => $request->user()->id]);
+
             return response()->json([
                 'success' => true,
                 'siteName' => $validatedData['siteName'],
@@ -33,29 +33,34 @@ class SiteInfoController extends Controller
                 'siteTheme' => $validatedData['siteTheme'],
                 'siteEditor' => $validatedData['siteEditor'],
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            report($e);
+
             return response()->json([
                 'success' => false,
-                'error' => $e->getMessage(),
+                'error' => 'Impossible d\'enregistrer les informations du site.',
             ], 500);
         }
-    }    
+    }
 
     public function deleteSiteInfo(Request $request)
     {
         $siteName = $request->input('siteName');
-        
-        SiteInfo::where('siteName', $siteName)->delete();
+
+        SiteInfo::where('user_id', $request->user()->id)
+            ->where('siteName', $siteName)
+            ->delete();
 
         return response()->json(['success' => true]);
     }
-    
-    public function getSiteInfo() {
-        $siteInfo = SiteInfo::first();
+
+    public function getSiteInfo(Request $request)
+    {
+        $siteInfo = SiteInfo::where('user_id', $request->user()->id)->latest()->first();
 
         return response()->json([
             'success' => true,
-            'siteInfo' => $siteInfo
+            'siteInfo' => $siteInfo,
         ]);
     }
 }

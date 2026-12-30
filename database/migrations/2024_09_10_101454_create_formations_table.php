@@ -7,21 +7,25 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Catalogue des formations proposées à la vente.
      */
     public function up(): void
     {
-        Schema::create('user_formations', function (Blueprint $table) {
+        Schema::create('formations', function (Blueprint $table) {
             $table->id();
+            $table->string('slug')->unique();
+            $table->string('title');
+            $table->unsignedInteger('price');
+            $table->text('excerpt');
+            $table->json('description');
+            $table->string('category')->index();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('user_formations');
+        Schema::dropIfExists('formations');
     }
 };

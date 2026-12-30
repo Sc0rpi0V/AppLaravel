@@ -29,7 +29,6 @@ class User extends Authenticatable
         'postalcode',
         'country',
         'phone',
-        'role',
     ];
 
     /**
@@ -37,6 +36,10 @@ class User extends Authenticatable
      *
      * @var array<int, string>
      */
+    protected $attributes = [
+        'role' => 'user',
+    ];
+
     protected $hidden = [
         'password',
         'remember_token',
@@ -49,16 +52,12 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'last_login_at' => 'datetime',
     ];
 
     public function messages()
     {
         return $this->hasMany(Message::class);
-    }
-
-    public function getRoleAttribute()
-    {
-        return $this->attributes['role'];
     }
 
     public function isAdmin()
@@ -68,12 +67,12 @@ class User extends Authenticatable
 
     public function paiementInfo()
     {
-        return $this->hasOne(PaiementInfo::class, 'user_id');  
+        return $this->hasOne(PaiementInfo::class, 'user_id');
     }
 
     public function formations()
     {
         return $this->belongsToMany(Formations::class, 'user_formations', 'user_id', 'formation_id')
             ->withTimestamps();
-    }    
+    }
 }
